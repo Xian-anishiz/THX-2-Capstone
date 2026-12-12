@@ -1,1 +1,4 @@
 /.cline
+.venv/
+.ipynb_checkpoints/
+__pycache__/

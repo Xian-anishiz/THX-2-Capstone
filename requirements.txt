@@ -1,0 +1,8 @@
+# Dependencies for CS138_THX_2_Capstone.ipynb
+# Install with: pip install -r requirements.txt
+# (Notebook kernel was Python 3.13; minimums below support 3.13.)
+
+numpy>=2.1
+scipy>=1.14
+pandas>=2.2.3
+matplotlib>=3.9
