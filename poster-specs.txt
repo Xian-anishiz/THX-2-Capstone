@@ -1,0 +1,1 @@
+Soft copy submission of the Capstone Poster. Make it easy to read (At least A2-readable). Make it easy for non-CS people to understand your study while still including necessary equations and algorithms for technical readers.
