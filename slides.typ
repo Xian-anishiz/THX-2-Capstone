@@ -76,6 +76,12 @@
   radius: 4pt, inset: (x: 0.5em, y: 0.45em), text(13pt, body))
 #let arrow = text(16pt, fill: maroon)[#sym.arrow.r]
 
+#let svd-table(..args) = table(
+  align: center + horizon, inset: 0.45em, stroke: 0.5pt + rgb("#d9c4c4"),
+  fill: (_, y) => if y == 0 { maroon-light } else { none },
+  ..args,
+)
+
 #let cap(body) = align(center, text(12pt, fill: muted, style: "italic", body))
 
 // =====================================================================
@@ -246,17 +252,41 @@
   ]
 ]
 
-#slide[#tag[Q1b] Truncated SVD of Room–Time Patterns][
-  $X in RR^(4 times 7)$: rows are room–date profiles (Serials/Wellness × Fri/Wed), columns are hourly bins 9 AM – 3 PM. Linux readings are shifted to the Windows reference first (subtract $hat(w)_5 = 26.57$ ms).
+#slide[#tag[Q1b] Truncated SVD: Data Matrix][
+  All 115 listed readings form four room–date profiles across seven shared time bins. Linux readings are adjusted to the Windows reference with the Q1a coefficient ($hat(w)_5 = 26.5708$ ms); the table shows adjusted mean latency $X$ in ms.
 
-  #v(0.2em)
-  Subtract one grand mean $mu$ and keep the top $k$ patterns:
-  $ X_c = X - mu bold(1) = U Sigma V^T, #h(2em) X_k = mu bold(1) + U_k Sigma_k V_k^T $
+  #v(0.3em)
+  #align(center, svd-table(
+    columns: (auto, 1fr, 1fr, 1fr, 1fr, 1fr, 1fr, 1fr),
+    [*Profile*], [*9 AM*], [*10 AM*], [*11 AM*], [*12 PM*], [*1 PM*], [*2 PM*], [*3 PM*],
+    [Fri / Serials], [42.5], [53.8], [43.5], [53.5], [66.5], [44.8], [57.3],
+    [Fri / Wellness], [40.3], [41.5], [57.5], [54.2], [47.9], [35.1], [77.7],
+    [Wed / Serials], [39.0], [39.3], [42.3], [41.0], [40.5], [45.4], [45.0],
+    [Wed / Wellness], [51.3], [48.3], [31.8], [39.4], [50.1], [52.0], [52.6],
+  ))
+  #v(0.3em)
+  #text(15pt)[$mu = 47.64$ ms is the grand mean of the 28 cells, removed before factorization. Rows are Nov 27 (Friday) and Dec 9 (Wednesday); columns are S1 to S7 (9 AM to 3 PM).]
+]
 
-  #callout[
-    By *Eckart–Young*, $U_k Sigma_k V_k^T$ is the best rank-$k$ approximation of $X_c$.
-    Variation kept: $sum_(i=1)^k sigma_i^2 \/ sum_i sigma_i^2$; relative error: $norm(X_c - U_k Sigma_k V_k^T)_F \/ norm(X_c)_F$.
-  ]
+#slide[#tag[Q1b] Truncated SVD: How the Modes Work][
+  $ X_c = X - mu quad --> quad X_c = U Sigma V^T, #h(2em) hat(X)_k = mu + U_k Sigma_k V_k^T $
+
+  #text(15.5pt)[Here $mu = 47.64$ ms is subtracted from every cell; separate room and time averages are not removed. Columns of $U$ give room–date weights, rows of $V^T$ give time-bin weights, and the singular values order the modes by strength.]
+
+  #grid(columns: (1fr, 1.2fr), column-gutter: 0.8cm, align: horizon,
+    svd-table(
+      columns: (auto, 1fr, 1fr),
+      [*Mode*], [*Singular value*], [*Energy share*],
+      [1], [37.925], [56.9%],
+      [2], [24.057], [22.9%],
+      [3], [19.570], [15.2%],
+      [4], [11.291], [5.0%],
+    ),
+    callout[
+      #set text(15.5pt)
+      *Mode 1* is the strongest pattern. It gives the most weight to the *Friday Wellness* profile (0.923) and the *3 PM* bin, S7 (0.815). SVD can reverse both signs together without changing the pattern.
+    ],
+  )
 ]
 
 #slide[#tag[Q2] Reaction-Diffusion PDE for the Latency Field][
@@ -331,15 +361,43 @@
   ]
 ]
 
-#slide[#tag[Q1b] Which Room-and-Time Patterns Recur?][
-  #grid(columns: (1.25fr, 1fr), column-gutter: 0.6cm, align: bottom,
-    img("fig05_hourly-latency-heatmap.png", height: 6.6cm),
-    img("fig06_svd-energy.png", height: 6.6cm),
+#slide[#tag[Q1b] Truncated SVD: Choosing the Rank][
+  The rank-$k$ approximation keeps the first $k$ modes. By *Eckart–Young*, for any $k$ it has the smallest Frobenius error among rank-$k$ approximations of the centered matrix.
+
+  #grid(columns: (1.1fr, 1fr), column-gutter: 0.6cm, align: horizon,
+    [
+      #svd-table(
+        columns: (auto, 1fr, 1fr),
+        [*Rank $k$*], [*Centered energy retained*], [*Relative error*],
+        [1], [56.9%], [65.7%],
+        table.cell(fill: maroon-light)[*2 (selected)*], table.cell(fill: maroon-light)[*79.8%*], table.cell(fill: maroon-light)[*44.9%*],
+        [3], [95.0%], [22.5%],
+        [4], [100.0%], [0.0%],
+      )
+      #v(0.2em)
+      #set text(14.5pt)
+      - Rank 2 is a compact two-pattern summary, but its 44.9% error means it does not closely reproduce every cell.
+      - Rank 3 retains 95.0% and lowers the error to 22.5%.
+    ],
+    figure(img("fig05_svd-energy.png", width: 100%),
+      caption: [Figure 5. Variation per SVD pattern.]),
   )
-  #cap[Figures 5 & 6. Device-adjusted hourly means (grand mean 47.64 ms); variation per SVD pattern.]
-  #set text(15pt)
-  - *Two patterns keep 79.8%* of the variation (relative error 44.9%); *three keep 95.0%* (error 22.5%). Rank 2 is a compact summary, not a close reconstruction.
-  - The leading pattern is driven by *3 PM* and *Friday Wellness*. At 3 PM, Wellness is slower than Serials on both dates: 77.66 vs 57.33 ms (Fri), 52.56 vs 45.00 ms (Wed).
+]
+
+#slide[#tag[Q1b] Truncated SVD: Two-Day Finding][
+  At S7 (3 PM), the adjusted mean latency is *higher at Wellness than at Serials on both collection dates*:
+
+  #v(0.3em)
+  #align(center, svd-table(
+    columns: (auto, 1fr, 1fr, 1fr),
+    [*Date*], [*Serials (ms)*], [*Wellness (ms)*], [*Difference (ms)*],
+    [Nov 27 (Fri)], [57.33], [77.66], [20.33],
+    [Dec 9 (Wed)], [45.00], [52.56], [7.56],
+  ))
+  #v(0.3em)
+  #set text(15.5pt)
+  - This repeated direction is consistent with the leading mode, where S7 has the largest-magnitude time weight and Friday Wellness has the strongest room–date weight.
+  - The size of the difference changed across the two dates. SVD describes these measurements; it does not test statistical significance or identify causes. More collection dates are needed to assess whether the pattern persists.
 ]
 
 // =====================================================================
@@ -348,8 +406,8 @@
 #section("05", "Results: Latency Map")
 
 #slide[#tag[Q2] Predicted Latency Across AECH][
-  #figure(img("fig07_pde-latency-maps.png", width: 76%),
-    caption: [Figure 7. Spatial latency map for AECH at 9 AM, 12 NN, and 3 PM (trained on Wednesday, run on Friday).])
+  #figure(img("fig06_pde-latency-maps.png", width: 76%),
+    caption: [Figure 6. Spatial latency map for AECH at 9 AM, 12 NN, and 3 PM (trained on Wednesday, run on Friday).])
   #v(-0.2em)
   Calibrated model:
   $ (partial cal(L)) / (partial t) = 7.026 times 10^(-16) nabla^2 cal(L) - 0.05 (cal(L) - 49.59) + f, #h(1.5em) f = 8.195 - 0.04564 N + 0.1278 S $
@@ -358,8 +416,8 @@
 
 #slide[#tag[Q2] Where and When Is Latency Lowest?][
   #grid(columns: (1fr, 1.35fr), column-gutter: 0.8cm, align: horizon,
-    figure(img("fig08_pde-3d-latency-12pm.png", height: 8.6cm),
-      caption: [Figure 8. 3D latency map for AECH at 12 PM.]),
+    figure(img("fig07_pde-3d-latency-12pm.png", height: 8.6cm),
+      caption: [Figure 7. 3D latency map for AECH at 12 PM.]),
     [
       #set text(15.5pt)
       - *Lowest latency changes by time:* Wellness is lower until about 12:45 PM; Serials from 1 PM (afternoon low *43.6 ms at 2:15 PM*).
