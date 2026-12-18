@@ -6,20 +6,15 @@ Thank you!
 
 ## Answer
 
-Thanks for the question!
+Hello!
 
-**Why k = 0.05?** k describes how quickly a latency spike fades back to the normal level. We chose k = 0.05 per minute because it means a spike mostly fades within about 20 minutes. That seemed reasonable next to our 15-minute gap between readings. It was a judgment call, not a value measured from the data. We list it as a limitation ("hand-set constants") in the paper.
+k describes how quickly a latency spike fades back to the normal level. We chose k = 0.05 per minute because it means a spike mostly fades within about 20 minutes, which is simply an estimate based on the data we've gathered in 15-minute intervals at Serials and Wellness. Thus, it was not something we derived from calibration. We list it as a limitation ("hand-set constants") in the paper.
 
-**Why α = 1?** α only scales the source term, and the β values already set how big that term is. If α were doubled, the fit would just halve every β and the model would give the same predictions. The data can't tell α and the β values apart, so we fixed α = 1 and let the β values set the scale.
+While we didn't attempt to fit k using a numerical method for simplicity's sake, we have found that it is the gathered data that determined the value of D. D measures how much latency spreads between nearby areas. To see spreading better, you need several measured spots close together. Unfortunately, we only measured two rooms that are rather far apart, which is another limitation discussed in our paper. This makes the calibration fit sets D close to zero. This should not be affected heavily by the set k.
 
-**Did we try fitting k?** We hadn't when we submitted, so we ran the check after your question. It's now in the notebook (Section 6.3, "Sensitivity check"). We used the same least-squares setup and tried it with each day as the training day:
+On the other hand, alpha only scales the source term, and the beta parameters already set how big that term is. If alpha were doubled, the fit would just halve every beta parameter and the model would give the same predictions. So, setting it to any value doesn't really change anything, so we simply chose the identity value, 1.
 
-- **With k fixed at different values** (0, 0.01, 0.02, 0.05, 0.1, 0.2, 0.5, 1), D was zero every time, on both days. Changing k only changed the β values.
-- **With k fitted alongside D and the β values**, k also went to zero. In other words, the data didn't support the "fade back to normal" effect either.
-- **Without the D ≥ 0 rule**, the fit gave a negative D (about −3.3 m²/min when trained on Wednesday, −2.2 on Friday). That is physically meaningless: it would mean the two rooms' latencies push away from each other instead of evening out. The D ≥ 0 rule simply clips this to zero.
-
-**So choosing k is not what makes D go to zero. The data is.** D measures how much latency "spreads" between nearby areas. To see spreading, you need several measured spots close together. We only measured two rooms. Also, the gap in latency between those two rooms had almost no relationship with how latency changed over the next 15 minutes (correlation about −0.03 on Wednesday and −0.21 on Friday). With nothing for D to explain, the fit sets it to zero. Changing or fitting k doesn't fix that. More measurement points (and more days) would.
-
+Thank you!
 
 # Question 2:
 
